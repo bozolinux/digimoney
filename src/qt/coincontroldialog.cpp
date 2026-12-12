@@ -13,11 +13,13 @@
 #include "coincontrol.h"
 #include "wallet.h"
 #include "darksend.h"
+#include "masternodeconfig.h"
 
 #include <ctime>
 #include <QMessageBox>
 #include <QApplication>
 #include <QCheckBox>
+#include <QColor>
 #include <QCursor>
 #include <QDialogButtonBox>
 #include <QFlags>
@@ -813,6 +815,20 @@ void CoinControlDialog::updateView()
 
             // vout index
             itemOutput->setText(COLUMN_VOUT_INDEX, QString::number(out.i));
+
+            // masternode collateral
+            std::string mnAlias;
+            if (masternodeConfig.isCollateral(txhash.GetHex(), out.i, &mnAlias))
+            {
+                itemOutput->setText(COLUMN_LABEL, tr("[Masternode %1] %2").arg(QString::fromStdString(mnAlias)).arg(itemOutput->text(COLUMN_LABEL)));
+                itemOutput->setToolTip(COLUMN_LABEL, tr("Collateral of masternode %1 (masternode.conf). Spending it stops the masternode.").arg(QString::fromStdString(mnAlias)));
+                for (int col = 0; col < itemOutput->columnCount(); ++col)
+                    itemOutput->setForeground(col, QColor(0x1f, 0x6f, 0xb5));
+            }
+            else if (out.tx->vout[out.i].nValue == GetMNCollateral(pindexBest ? pindexBest->nHeight : 0) * COIN)
+            {
+                itemOutput->setToolTip(COLUMN_AMOUNT, tr("Exactly %1 DGM: can be used as masternode collateral. Outputs of this size are not used for staking.").arg(GetMNCollateral(pindexBest ? pindexBest->nHeight : 0)));
+            }
 
             // disable locked coins     
             if (model->isLockedCoin(txhash, out.i))

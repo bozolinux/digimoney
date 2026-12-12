@@ -6,6 +6,7 @@
 #ifndef SRC_MASTERNODECONFIG_H_
 #define SRC_MASTERNODECONFIG_H_
 
+#include <stdlib.h>
 #include <string>
 #include <vector>
 
@@ -101,6 +102,17 @@ public:
 
     std::vector<CMasternodeEntry>& getEntries() {
         return entries;
+    }
+
+    /** True if txid:n is the collateral of an entry in masternode.conf; sets alias. */
+    bool isCollateral(const std::string& txHash, unsigned int n, std::string* alias = NULL) const {
+        for (std::vector<CMasternodeEntry>::const_iterator it = entries.begin(); it != entries.end(); ++it) {
+            if (it->getTxHash() == txHash && atoi(it->getOutputIndex().c_str()) == (int)n) {
+                if (alias) *alias = it->getAlias();
+                return true;
+            }
+        }
+        return false;
     }
 
 private:

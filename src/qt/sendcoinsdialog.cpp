@@ -19,6 +19,8 @@
 #include "init.h"
 #include "addressbookpage.h"
 #include "askpassphrasedialog.h"
+#include "masternodeconfig.h"
+#include "main.h"
 
 #include <QMessageBox>
 #include <QLocale>
@@ -351,6 +353,40 @@ void SendCoinsDialog::send(QList<SendCoinsRecipient> recipients, QString strFee,
 
         // append transaction size
         questionString.append(" (" + QString::number((double)currentTransaction.getTransactionSize() / 1000) + " kB)");
+    }
+
+    // warn when masternode collateral (or a collateral-sized output) is about to be spent
+    {
+        QStringList mnSpent;
+        int nCollateralSized = 0;
+        const CAmount nCollateral = GetMNCollateral(pindexBest ? pindexBest->nHeight : 0) * COIN;
+        CWalletTx* wtx = currentTransaction.getTransaction();
+        if (wtx && pwalletMain)
+        {
+            LOCK(pwalletMain->cs_wallet);
+            BOOST_FOREACH(const CTxIn& txin, wtx->vin)
+            {
+                std::string alias;
+                if (masternodeConfig.isCollateral(txin.prevout.hash.GetHex(), txin.prevout.n, &alias))
+                    mnSpent << QString::fromStdString(alias);
+                std::map<uint256, CWalletTx>::const_iterator mi = pwalletMain->mapWallet.find(txin.prevout.hash);
+                if (mi != pwalletMain->mapWallet.end() && txin.prevout.n < mi->second.vout.size()
+                    && mi->second.vout[txin.prevout.n].nValue == nCollateral)
+                    nCollateralSized++;
+            }
+        }
+        if (!mnSpent.isEmpty())
+        {
+            questionString.append("<hr /><span style='color:#aa0000;'><b>");
+            questionString.append(tr("Warning: this spends the collateral of masternode(s) %1. They will stop earning rewards.").arg(mnSpent.join(", ")));
+            questionString.append("</b></span>");
+        }
+        else if (nCollateralSized > 0)
+        {
+            questionString.append("<hr /><span style='color:#aa0000;'>");
+            questionString.append(tr("Note: this spends %n output(s) of exactly %1 DGM, which could be masternode collateral. Use Coin Control to choose other coins if that is not intended.", "", nCollateralSized).arg(nCollateral / COIN));
+            questionString.append("</span>");
+        }
     }
 
     // add total amount in all subdivision units
