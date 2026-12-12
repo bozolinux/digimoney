@@ -28,6 +28,8 @@
 #include <boost/filesystem.hpp>
 #include <boost/filesystem/fstream.hpp>
 #include <boost/lexical_cast.hpp>
+#include <boost/bind/bind.hpp>
+using namespace boost::placeholders;
 using namespace std;
 using namespace boost;
 

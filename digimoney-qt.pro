@@ -43,6 +43,32 @@ QRENCODE_LIB_PATH=/usr/lib/x86_64-linux-gnu
 SECP256K1_LIB_PATH = src/secp256k1/.libs
 SECP256K1_INCLUDE_PATH = src/secp256k1/include
 
+# macOS (Apple Silicon) build: OpenSSL 1.0.2, BDB 4.8 and Boost 1.84 built into ./deps,
+# Qt 5 / qrencode / miniupnpc / gmp from Homebrew.
+macx {
+    DEPS_PREFIX = $$PWD/deps
+    BREW_PREFIX = /opt/homebrew
+    BOOST_LIB_SUFFIX =
+    BOOST_INCLUDE_PATH = $$DEPS_PREFIX/include
+    BOOST_LIB_PATH = $$DEPS_PREFIX/lib
+    BDB_INCLUDE_PATH = $$DEPS_PREFIX/include
+    BDB_LIB_PATH = $$DEPS_PREFIX/lib
+    OPENSSL_INCLUDE_PATH = $$DEPS_PREFIX/include
+    OPENSSL_LIB_PATH = $$DEPS_PREFIX/lib
+    QRENCODE_INCLUDE_PATH = $$BREW_PREFIX/include
+    QRENCODE_LIB_PATH = $$BREW_PREFIX/lib
+    MINIUPNPC_INCLUDE_PATH = $$BREW_PREFIX/include
+    MINIUPNPC_LIB_PATH = $$BREW_PREFIX/lib
+    CONFIG += c++14
+    QMAKE_MACOSX_DEPLOYMENT_TARGET = 11.0
+    QMAKE_CXXFLAGS += -Wno-register -Wno-deprecated-declarations -Wno-enum-constexpr-conversion
+    LIBS += -lboost_chrono
+    DEFINES += BOOST_BIND_GLOBAL_PLACEHOLDERS
+    # deps first, so OpenSSL 1.0.2 wins over Homebrew's OpenSSL 3 in /opt/homebrew
+    INCLUDEPATH += $$DEPS_PREFIX/include
+    LIBS += -L$$DEPS_PREFIX/lib
+}
+
 OBJECTS_DIR = build
 MOC_DIR = build
 UI_DIR = build

@@ -26,6 +26,8 @@
 #include <QDebug>
 #include <QSet>
 #include <QTimer>
+#include <boost/bind/bind.hpp>
+using namespace boost::placeholders;
 
 using namespace std;
 

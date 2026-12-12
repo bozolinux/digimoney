@@ -19,6 +19,8 @@
 #include <QMenu>
 #include <QFont>
 #include <QColor>
+#include <boost/bind/bind.hpp>
+using namespace boost::placeholders;
 
 Q_DECLARE_METATYPE(std::vector<unsigned char>);
 
