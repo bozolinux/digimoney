@@ -309,6 +309,7 @@ HEADERS += src/qt/bitcoingui.h \
     src/qt/rpcconsole.h \
     src/version.h \
     src/netbase.h \
+    src/torcontrol.h \
     src/clientversion.h \
     src/threadsafety.h \
     src/tinyformat.h \
@@ -418,6 +419,7 @@ SOURCES += src/qt/bitcoin.cpp src/qt/bitcoingui.cpp \
     src/rpcdump.cpp \
     src/rpcmisc.cpp \
     src/rpcnet.cpp \
+    src/torcontrol.cpp \
     src/rpcmining.cpp \
     src/rpcwallet.cpp \
     src/rpcblockchain.cpp \

@@ -14,6 +14,7 @@
 #include "sync.h"
 #include "ui_interface.h"
 #include "util.h"
+#include "torcontrol.h"
 
 #include <boost/foreach.hpp>
 #include "json/json_spirit_value.h"
@@ -432,4 +433,21 @@ Value clearbanned(const Array& params, bool fHelp)
     uiInterface.BannedListChanged();
 
     return Value::null;
+}
+
+Value gettorinfo(const Array& params, bool fHelp)
+{
+    if (fHelp || params.size() != 0)
+        throw runtime_error(
+            "gettorinfo\n"
+            "Returns Tor status: proxy in use and this node's onion address (with -listenonion=1).\n"
+            "Others can reach the onion address with -proxy=127.0.0.1:9050 -addnode=<onion>:<port>.");
+
+    Object obj;
+    proxyType proxy;
+    obj.push_back(Pair("proxy", GetProxy(NET_TOR, proxy) ? proxy.first.ToStringIPPort() : string()));
+    obj.push_back(Pair("listenonion", GetBoolArg("-listenonion", false)));
+    string onion = GetOnionAddress();
+    obj.push_back(Pair("onion", onion.empty() ? string() : strprintf("%s:%d", onion, GetListenPort())));
+    return obj;
 }

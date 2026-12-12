@@ -35,6 +35,8 @@
 #include <boost/algorithm/string/replace.hpp>
 #include <boost/bind.hpp>
 #include <boost/filesystem.hpp>
+#include "torcontrol.h"
+
 #include <boost/function.hpp>
 #include <boost/interprocess/sync/file_lock.hpp>
 #include <boost/thread.hpp>
@@ -121,6 +123,7 @@ void Shutdown()
     if (pwalletMain)
         bitdb.Flush(false);
 #endif
+    StopTorControl();
     StopNode();
     UnregisterNodeSignals(GetNodeSignals());
     DumpMasternodes();
@@ -198,6 +201,9 @@ std::string HelpMessage()
     strUsage += "  -timeout=<n>           " + _("Specify connection timeout in milliseconds (default: 5000)") + "\n";
     strUsage += "  -proxy=<ip:port>       " + _("Connect through SOCKS5 proxy") + "\n";
     strUsage += "  -tor=<ip:port>         " + _("Use proxy to reach tor hidden services (default: same as -proxy)") + "\n";
+    strUsage += "  -listenonion           " + _("Publish this node as a Tor v3 onion service via the Tor control port (default: 0)") + "\n";
+    strUsage += "  -torcontrol=<ip:port>  " + strprintf(_("Tor control port to use with -listenonion (default: %s)"), DEFAULT_TOR_CONTROL) + "\n";
+    strUsage += "  -torpassword=<pass>    " + _("Tor control port password (default: cookie authentication)") + "\n";
     strUsage += "  -dns                   " + _("Allow DNS lookups for -addnode, -seednode and -connect") + "\n";
     strUsage += "  -port=<port>           " + _("Listen for connections on <port> (default: 33290)") + "\n";
     strUsage += "  -maxconnections=<n>    " + _("Maintain at most <n> connections to peers (default: 125)") + "\n";
@@ -393,6 +399,12 @@ bool AppInit2(boost::thread_group& threadGroup)
 
     // Process masternode config
     masternodeConfig.read(GetMasternodeConfigFile());
+
+    if (GetBoolArg("-listenonion", false)) {
+        // an onion service needs the P2P port open locally, even with -connect or -proxy
+        if (SoftSetBoolArg("-listen", true))
+            LogPrintf("AppInit2 : parameter interaction: -listenonion=1 -> setting -listen=1\n");
+    }
 
     if (mapArgs.count("-connect") && mapMultiArgs["-connect"].size() > 0) {
         // when only connecting to trusted nodes, do not seed via DNS, or listen by default
@@ -1119,6 +1131,8 @@ bool AppInit2(boost::thread_group& threadGroup)
 #endif
 
     StartNode(threadGroup);
+    if (GetBoolArg("-listenonion", false) && GetBoolArg("-listen", true))
+        threadGroup.create_thread(boost::bind(&TraceThread<void (*)()>, "torcontrol", &StartTorControl));
 #ifdef ENABLE_WALLET
     // InitRPCMining is needed here so getwork/getblocktemplate in the GUI debug console works properly.
     InitRPCMining();

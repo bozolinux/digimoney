@@ -118,6 +118,7 @@ OBJS= \
     obj/rpcserver.o \
     obj/rpcmisc.o \
     obj/rpcnet.o \
+    obj/torcontrol.o \
     obj/rpcblockchain.o \
     obj/rpcrawtransaction.o \
     obj/script.o \

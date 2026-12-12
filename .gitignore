@@ -37,3 +37,4 @@ contrib/linux-build/out/
 contrib/windows-build/deps/
 contrib/windows-build/out/
 .DS_Store
+src/secp256k1/configure~
