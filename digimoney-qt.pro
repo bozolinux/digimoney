@@ -46,7 +46,10 @@ SECP256K1_INCLUDE_PATH = src/secp256k1/include
 # macOS (Apple Silicon) build: OpenSSL 1.0.2, BDB 4.8 and Boost 1.84 built into ./deps,
 # Qt 5 / qrencode / miniupnpc / gmp from Homebrew.
 macx {
-    DEPS_PREFIX = $$PWD/deps
+    # Static deps (OpenSSL 1.0.2, BDB 4.8, Boost): $DGM_DEPS, else ./deps, else ../deps
+    DEPS_PREFIX = $$(DGM_DEPS)
+    isEmpty(DEPS_PREFIX): exists($$PWD/deps/include): DEPS_PREFIX = $$PWD/deps
+    isEmpty(DEPS_PREFIX): DEPS_PREFIX = $$PWD/../deps
     BREW_PREFIX = /opt/homebrew
     BOOST_LIB_SUFFIX =
     BOOST_INCLUDE_PATH = $$DEPS_PREFIX/include
