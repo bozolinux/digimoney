@@ -134,7 +134,7 @@ Value masternode(const Array& params, bool fHelp)
         strCommand = params[0].get_str();
 
     if (fHelp  ||
-        (strCommand != "count" && strCommand != "current" && strCommand != "debug" && strCommand != "genkey" && strCommand != "enforce" && strCommand != "list" && strCommand != "list-conf"
+        (strCommand != "count" && strCommand != "current" && strCommand != "debug" && strCommand != "genkey" && strCommand != "enforce" && strCommand != "list" && strCommand != "list-conf" && strCommand != "status-all"
         	&& strCommand != "start" && strCommand != "start-alias" && strCommand != "start-many" && strCommand != "status" && strCommand != "stop" && strCommand != "stop-alias"
                 && strCommand != "stop-many" && strCommand != "winners" && strCommand != "connect" && strCommand != "outputs" && strCommand != "vote-many" && strCommand != "vote"))
         throw runtime_error(
@@ -156,6 +156,7 @@ Value masternode(const Array& params, bool fHelp)
                 "  start-alias  - Start single masternode by assigned alias configured in masternode.conf\n"
                 "  start-many   - Start all masternodes configured in masternode.conf\n"
                 "  status       - Print masternode status information\n"
+                "  status-all   - Show network status of every masternode in masternode.conf\n"
                 "  stop         - Stop masternode configured in digimoney.conf\n"
                 "  stop-alias   - Stop single masternode by assigned alias configured in masternode.conf\n"
                 "  stop-many    - Stop all masternodes configured in masternode.conf\n"
@@ -608,6 +609,48 @@ Value masternode(const Array& params, bool fHelp)
     	}
 
     	return resultObj;
+    }
+
+    if (strCommand == "status-all")
+    {
+        // One row per masternode.conf entry, with what the network thinks of it.
+        // Never prints private keys.
+        Array result;
+        int nEnabled = 0;
+        BOOST_FOREACH(CMasternodeConfig::CMasternodeEntry mne, masternodeConfig.getEntries()) {
+            Object mnObj;
+            mnObj.push_back(Pair("alias", mne.getAlias()));
+            mnObj.push_back(Pair("address", mne.getIp()));
+            mnObj.push_back(Pair("collateral", mne.getTxHash() + ":" + mne.getOutputIndex()));
+
+            uint256 hash;
+            hash.SetHex(mne.getTxHash());
+            CTxIn vin(COutPoint(hash, atoi(mne.getOutputIndex().c_str())));
+            CMasternode* pmn = mnodeman.Find(vin);
+            if (pmn == NULL) {
+                mnObj.push_back(Pair("status", "MISSING"));
+                mnObj.push_back(Pair("hint", "not in the network list yet: check the instance is running, then masternode start-alias " + mne.getAlias()));
+            } else {
+                std::string strStatus = pmn->Status();
+                if (strStatus == "ENABLED" && !pmn->isPortOpen) strStatus = "PORT_CLOSED";
+                if (pmn->IsEnabled()) nEnabled++;
+                mnObj.push_back(Pair("status", strStatus));
+                mnObj.push_back(Pair("networkaddr", pmn->addr.ToString()));
+                mnObj.push_back(Pair("protocol", pmn->protocolVersion));
+                mnObj.push_back(Pair("activeseconds", (int64_t)(pmn->lastTimeSeen - pmn->sigTime)));
+                mnObj.push_back(Pair("lastseen", (int64_t)pmn->lastTimeSeen));
+                mnObj.push_back(Pair("lastpaid", (int64_t)pmn->nLastPaid));
+                mnObj.push_back(Pair("rank", pindexBest ? mnodeman.GetMasternodeRank(pmn->vin, pindexBest->nHeight) : -1));
+                mnObj.push_back(Pair("collateralconfirmations", pmn->GetMasternodeInputAge()));
+            }
+            result.push_back(mnObj);
+        }
+        Object summary;
+        summary.push_back(Pair("configured", (int)masternodeConfig.getEntries().size()));
+        summary.push_back(Pair("enabled", nEnabled));
+        summary.push_back(Pair("networktotal", mnodeman.size()));
+        summary.push_back(Pair("masternodes", result));
+        return summary;
     }
 
     if (strCommand == "outputs"){
