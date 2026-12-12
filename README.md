@@ -1,0 +1,49 @@
+# DigiMoney (DGM) 1.1
+
+Proof-of-stake + masternode X11 coin (P2P port 33290, RPC 33291).
+
+Version 1.1 changes no consensus or network rules: it runs alongside 1.0.0.3 nodes on the same chain (PROTOCOL_VERSION 60010) and announces itself as `/DigiMoney:1.1.0/`.
+
+## What's new in 1.1
+
+- **Tor onion service.** With `listenonion=1` and a local Tor (ControlPort 9051, cookie or `torpassword` auth), the wallet publishes its P2P port as a v3 `.onion` address. `gettorinfo` shows it. Hide your IP for outgoing connections with `proxy=127.0.0.1:9050`. v3 addresses can't be gossiped by the current protocol, so share yours and let others add it with `addnode=<onion>.onion:33290` (they also need `proxy=`).
+- **Masternode collateral protection.** `mnconflock` really defaults to on now: masternode.conf collateral is locked and never spent by normal sends. Coin Control labels it, and the send dialog warns if a transaction would spend it.
+- **Masternode tooling.** `masternode status-all` shows every masternode.conf entry with its network status (no private keys printed). `contrib/masternode/dgm-mn.sh` runs many masternodes on one Linux box.
+- **RPC SSL removed.** RPC is plain HTTP. Keep it on localhost, or reach it through an SSH tunnel; `rpcssl` is ignored.
+- **Builds.** macOS arm64 app and DMG, plus a static x86_64 Linux daemon, using current compilers and Boost 1.84.
+
+## Building
+
+| Target | Command | Output |
+|---|---|---|
+| macOS app | `./build-macos.sh` | `DigiMoney-Qt.app` |
+| macOS DMG | `contrib/macdeploy/make-dmg.sh` | `dist/DigiMoney-Qt-1.1.0-macos-arm64.dmg` |
+| Linux daemon (static, x86_64) | `contrib/linux-build/build-linux.sh` (Docker; on a Mac `colima start --vz-rosetta`) | `contrib/linux-build/out/digimoneyd` |
+
+**macOS prerequisites:** `brew install qt@5 miniupnpc qrencode gmp autoconf automake libtool pkgconf`. Also OpenSSL 1.0.2u, Berkeley DB 4.8.30 and Boost 1.84, built static into a `deps/` folder: `$DGM_DEPS`, `./deps` or `../deps`. OpenSSL 1.0.2 is still required, because the big-number code (CBigNum) uses its API.
+
+## Many masternodes on one Linux box
+
+```bash
+export DGM_BIN=/path/to/digimoneyd
+contrib/masternode/dgm-mn.sh init 40 <public-ip> --bootstrap ~/.digimoney   # mn01..mn40, ports 33290, 33292, ...
+contrib/masternode/dgm-mn.sh start
+contrib/masternode/dgm-mn.sh genkeys && contrib/masternode/dgm-mn.sh restart
+contrib/masternode/dgm-mn.sh conf      # masternode.conf lines for the wallet holding the collateral
+contrib/masternode/dgm-mn.sh status
+sudo contrib/masternode/dgm-mn.sh systemd   # optional: start on boot
+```
+
+Each masternode needs its own 2500 DGM collateral output (15 confirmations), sent from your main wallet. Forward every P2P port (33290, 33292, …) to the box. Then run `masternode start-many` in the main wallet.
+
+## Example config
+
+```
+# digimoney.conf
+addnode=mint.digimoney.online
+addnode=vault.digimoney.online
+addnode=treasury.digimoney.online
+# optional: Tor
+proxy=127.0.0.1:9050
+listenonion=1
+```
