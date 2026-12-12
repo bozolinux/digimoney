@@ -11,6 +11,7 @@ ARCH=$(uname -m)
 rm -rf dist/DigiMoney-Qt.app && mkdir -p dist
 cp -R DigiMoney-Qt.app dist/
 "$QTBIN/macdeployqt" dist/DigiMoney-Qt.app -always-overwrite
+python3 -I contrib/macdeploy/fix-bundle-libs.py dist/DigiMoney-Qt.app
 # anything (other than a library's own id) still pointing at Homebrew means
 # the bundle is not self-contained
 BAD=0
@@ -30,7 +31,7 @@ rm -f "$DMG"
 STAGE=$(mktemp -d)
 cp -R dist/DigiMoney-Qt.app "$STAGE/"
 ln -s /Applications "$STAGE/Applications"
-hdiutil create -volname "DigiMoney $VERSION" -srcfolder "$STAGE" -ov -format UDZO "$DMG" >/dev/null
+hdiutil create -volname "DigiMoney $VERSION" -srcfolder "$STAGE" -ov -format UDZO "$DMG" >/dev/null 2>&1
 rm -rf "$STAGE"
 shasum -a 256 "$DMG" | tee "$DMG.sha256"
 echo "Built $DMG"

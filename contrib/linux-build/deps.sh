@@ -3,8 +3,8 @@
 # Runs inside the dgm-builder container with the project mounted at /work.
 set -euo pipefail
 HOST=x86_64-linux-gnu
-P=/work/linux-build/deps
-S=/work/deps/src          # source tarballs (shared with the macOS build)
+P=${DEPS:-/work/linux-build/deps}
+S=${SRCTARBALLS:-/work/deps/src}         # source tarballs (shared with the macOS build)
 B=/tmp/depbuild
 J=$(nproc)
 rm -rf "$B"; mkdir -p "$B" "$P"

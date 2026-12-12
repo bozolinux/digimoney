@@ -3,13 +3,14 @@
 # Works on a temporary copy of src/ so the macOS build's objects are left alone.
 set -euo pipefail
 HOST=x86_64-linux-gnu
-P=/work/linux-build/deps
-OUT=/work/linux-build/out
+P=${DEPS:-/work/linux-build/deps}
+OUT=${OUT:-/work/linux-build/out}
+SRC=${SRC:-/work/src}
 W=/tmp/dgm-src
 J=$(nproc)
 export CC=$HOST-gcc CXX=$HOST-g++ AR=$HOST-ar RANLIB=$HOST-ranlib
 
-rm -rf "$W" && cp -a /work/src "$W" && cd "$W"
+rm -rf "$W" && cp -a "$SRC" "$W" && cd "$W"
 find . \( -name '*.o' -o -name '*.a' -o -name '*.P' -o -name '*.la' -o -name '*.lo' \) -delete
 rm -rf secp256k1/.libs secp256k1/src/.libs
 # newer Boost's thread library needs boost_chrono at link time

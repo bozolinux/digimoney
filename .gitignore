@@ -7,10 +7,11 @@
 .libs/
 .deps/
 .dirstamp
-src/obj/*
-src/obj-test/*
-!src/obj/.gitkeep
-!src/obj-test/.gitkeep
+src/obj/**/*.o
+src/obj/**/*.d
+src/obj/**/*.P
+src/obj-test/**/*.o
+src/obj-test/**/*.P
 build/
 Makefile
 !src/leveldb/Makefile
