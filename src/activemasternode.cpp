@@ -243,6 +243,17 @@ bool CActiveMasternode::Register(std::string strService, std::string strKeyMaste
         LogPrintf("CActiveMasternode::Register() - Error: %s\n", errorMessage.c_str());
         return false;
     }
+
+    // Peers reject (and ban the sender for) announcements whose collateral is
+    // younger than MASTERNODE_MIN_CONFIRMATIONS by GetInputAge, which counts one
+    // less than the wallet's "confirmations". Refuse locally instead.
+    int nInputAge = GetInputAge(vin);
+    if(nInputAge < MASTERNODE_MIN_CONFIRMATIONS) {
+        errorMessage = strprintf("collateral needs %d more block(s) before it can be announced (age %d of %d)",
+                                 MASTERNODE_MIN_CONFIRMATIONS - nInputAge, nInputAge, MASTERNODE_MIN_CONFIRMATIONS);
+        LogPrintf("CActiveMasternode::Register() - Error: %s\n", errorMessage.c_str());
+        return false;
+    }
     CDigimoneycoinAddress address;
     if (strRewardAddress != "")
     {
