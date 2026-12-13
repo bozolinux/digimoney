@@ -1,4 +1,5 @@
 #include "guiutil.h"
+#include <algorithm>
 #include "guiconstants.h"
 #include "bitcoinunits.h"
 #include "optionsmodel.h"
@@ -84,8 +85,8 @@ public:
                 {
                     label = parent->getWalletModel()->getAddressTableModel()->labelForAddress(QString::fromStdString(msg.sFromAddress));
 
-                    sent_datetime    .setTime_t(msg.timestamp);
-                    received_datetime.setTime_t(smsgStored.timeReceived);
+                    sent_datetime    .setSecsSinceEpoch(msg.timestamp);
+                    received_datetime.setSecsSinceEpoch(smsgStored.timeReceived);
                     
                     memcpy(&vchKey[0], chKey, 18);
 
@@ -112,8 +113,8 @@ public:
                 {
                     label = parent->getWalletModel()->getAddressTableModel()->labelForAddress(QString::fromStdString(smsgStored.sAddrTo));
 
-                    sent_datetime    .setTime_t(msg.timestamp);
-                    received_datetime.setTime_t(smsgStored.timeReceived);
+                    sent_datetime    .setSecsSinceEpoch(msg.timestamp);
+                    received_datetime.setSecsSinceEpoch(smsgStored.timeReceived);
                     
                     memcpy(&vchKey[0], chKey, 18);
 
@@ -147,8 +148,8 @@ public:
         {
             label = parent->getWalletModel()->getAddressTableModel()->labelForAddress(QString::fromStdString(msg.sFromAddress));
 
-            sent_datetime    .setTime_t(msg.timestamp);
-            received_datetime.setTime_t(smsgStored.timeReceived);
+            sent_datetime    .setSecsSinceEpoch(msg.timestamp);
+            received_datetime.setSecsSinceEpoch(smsgStored.timeReceived);
 
             std::string sPrefix("im");
             SecureMessage* psmsg = (SecureMessage*) &smsgStored.vchMessage[0];
@@ -185,8 +186,8 @@ public:
         {
             label = parent->getWalletModel()->getAddressTableModel()->labelForAddress(QString::fromStdString(smsgStored.sAddrTo));
 
-            sent_datetime    .setTime_t(msg.timestamp);
-            received_datetime.setTime_t(smsgStored.timeReceived);
+            sent_datetime    .setSecsSinceEpoch(msg.timestamp);
+            received_datetime.setSecsSinceEpoch(smsgStored.timeReceived);
 
             std::string sPrefix("sm");
             SecureMessage* psmsg = (SecureMessage*) &smsgStored.vchMessage[0];
@@ -213,7 +214,7 @@ public:
         // -- wallet is unlocked, can get at the private keys now
         refreshMessageTable();
         
-        parent->reset(); // reload table view
+        parent->beginResetModel(); parent->endResetModel(); // reload table view
         
         if (parent->proxyModel)
         {
@@ -234,7 +235,7 @@ public:
             // -- Wallet is locked, clear secure message display.
             cachedMessageTable.clear();
 
-            parent->reset(); // reload table view
+            parent->beginResetModel(); parent->endResetModel(); // reload table view
         };
     };
 
@@ -295,7 +296,7 @@ private:
             cachedMessageTable.append(message);
         } else
         {
-            int index = qLowerBound(cachedMessageTable.begin(), cachedMessageTable.end(), message.received_datetime, MessageTableEntryLessThan()) - cachedMessageTable.begin();
+            int index = std::lower_bound(cachedMessageTable.begin(), cachedMessageTable.end(), message.received_datetime, MessageTableEntryLessThan()) - cachedMessageTable.begin();
             parent->beginInsertRows(QModelIndex(), index, index);
             cachedMessageTable.insert(
                         index,
@@ -516,7 +517,7 @@ Qt::ItemFlags MessageModel::flags(const QModelIndex & index) const
     if(index.isValid())
         return Qt::ItemIsSelectable | Qt::ItemIsEnabled;
 
-    return 0;
+    return Qt::NoItemFlags;
 }
 
 QModelIndex MessageModel::index(int row, int column, const QModelIndex & parent) const

@@ -67,7 +67,7 @@ tradingDialog::tradingDialog(QWidget *parent) :
     ui->MarketHistoryTable->setHorizontalHeaderLabels(QStringList()<<"DATE"<<"BUY/SELL"<<"BID/ASK"<<"TOTAL UNITS(DGM)"<<"TOTAL COST(BTC");
     ui->MarketHistoryTable->setRowCount(0);
     int Cellwidth =  ui->MarketHistoryTable->width() / 5;
-    ui->MarketHistoryTable->horizontalHeader()->setResizeMode(QHeaderView::Stretch);
+    ui->MarketHistoryTable->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
     ui->MarketHistoryTable->horizontalHeader()->resizeSection(1,Cellwidth);
     ui->MarketHistoryTable->horizontalHeader()->resizeSection(2,Cellwidth);
     ui->MarketHistoryTable->horizontalHeader()->resizeSection(3,Cellwidth);
@@ -83,7 +83,7 @@ tradingDialog::tradingDialog(QWidget *parent) :
     ui->TradeHistoryTable->setHorizontalHeaderLabels(QStringList() << "Date Time" << "Exchange" << "OrderType"  << "Limit" << "QTY" << "QTY_Rem" << "Price" << "PricePerUnit" << "Closed");
     ui->TradeHistoryTable->setRowCount(0);
     Cellwidth =  ui->TradeHistoryTable->width() / 9;
-    ui->TradeHistoryTable->horizontalHeader()->setResizeMode(QHeaderView::Stretch);
+    ui->TradeHistoryTable->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
     ui->TradeHistoryTable->horizontalHeader()->resizeSection(1,Cellwidth);
     ui->TradeHistoryTable->horizontalHeader()->resizeSection(2,Cellwidth);
     ui->TradeHistoryTable->horizontalHeader()->resizeSection(3,Cellwidth);
@@ -103,7 +103,7 @@ tradingDialog::tradingDialog(QWidget *parent) :
     ui->OpenOrdersTable->setHorizontalHeaderLabels(QStringList() << "OrderId" << "Date Time" << "Exchange" << "OrderType"  << "Limit" << "QTY" << "QTY_Rem" << "Price" << "PricePerUnit" << "Cancel Order");
     ui->OpenOrdersTable->setRowCount(0);
     Cellwidth =  ui->TradeHistoryTable->width() / 9;
-    ui->OpenOrdersTable->horizontalHeader()->setResizeMode(QHeaderView::Stretch);
+    ui->OpenOrdersTable->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
     ui->OpenOrdersTable->horizontalHeader()->resizeSection(2,Cellwidth);
     ui->OpenOrdersTable->horizontalHeader()->resizeSection(3,Cellwidth);
     ui->OpenOrdersTable->horizontalHeader()->resizeSection(4,Cellwidth);
@@ -308,7 +308,7 @@ void tradingDialog::CreateOrderBookTables(QTableWidget& Table,QStringList TableH
 
     Table.setRowCount(0);
 
-    Table.horizontalHeader()->setResizeMode(QHeaderView::Stretch);
+    Table.horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
     Table.horizontalHeader()->setDefaultAlignment(Qt::AlignLeft);
     Table.horizontalHeader()->setStyleSheet("QHeaderView::section, QHeaderView::section * { font-weight :bold;}");
 }
@@ -542,7 +542,7 @@ void tradingDialog::ParseAndPopulateMarketHistoryTable(QString Response){
             ui->MarketHistoryTable->setItem(itteration, 2, new QTableWidgetItem(str.number(obj["Price"].toDouble(),'i',8)));
             ui->MarketHistoryTable->setItem(itteration, 3, new QTableWidgetItem(str.number(obj["Quantity"].toDouble(),'i',8)));
             ui->MarketHistoryTable->setItem(itteration, 4, new QTableWidgetItem(str.number(obj["Total"].toDouble(),'i',8)));
-            ui->MarketHistoryTable->item(itteration,1)->setBackgroundColor((obj["OrderType"] == QStringLiteral("BUY")) ? (QColor (150, 191, 70,255)) : ( QColor (201, 119, 153,255)));
+            ui->MarketHistoryTable->item(itteration,1)->setBackground((obj["OrderType"] == QStringLiteral("BUY")) ? (QColor (150, 191, 70,255)) : ( QColor (201, 119, 153,255)));
             itteration++;
         }
        obj.empty();

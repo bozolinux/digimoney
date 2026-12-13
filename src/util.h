@@ -256,6 +256,15 @@ void ShrinkDebugFile();
 bool GetRandBytes(unsigned char* buf, int num);
 int GetRandInt(int nMax);
 uint64_t GetRand(uint64_t nMax);
+
+/** UniformRandomBitGenerator backed by GetRand(), for std::shuffle
+ *  (std::random_shuffle was removed in C++17). */
+struct CRandomEngine {
+    typedef uint64_t result_type;
+    static constexpr result_type min() { return 0; }
+    static constexpr result_type max() { return ~(uint64_t)0 - 1; }
+    result_type operator()() { return GetRand(~(uint64_t)0); }
+};
 uint256 GetRandHash();
 int64_t GetTime();
 void SetMockTime(int64_t nMockTimeIn);

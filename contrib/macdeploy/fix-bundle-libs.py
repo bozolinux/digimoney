@@ -77,6 +77,41 @@ def rpaths(p):
 def expand(path, p):
     return path.replace("@executable_path", exe_dir).replace("@loader_path", os.path.dirname(p))
 
+def resolve(d, p):
+    if d.startswith("@rpath/"):
+        cands = [os.path.join(expand(r, p), d[len("@rpath/"):]) for r in rpaths(p) + ["@executable_path/../Frameworks"]]
+    elif d.startswith("@"):
+        cands = [expand(d, p)]
+    else:
+        cands = [d]
+    for c in cands:
+        if os.path.exists(c) and os.path.realpath(c).startswith(os.path.realpath(app)):
+            return os.path.realpath(c)
+    return None
+
+# Prune: remove Frameworks entries that neither the executable nor any
+# plugin (plugins are loaded at runtime) can reach. macdeployqt bundles
+# frameworks for plugins we delete afterwards (QML, Quick, ...).
+roots = [os.path.realpath(f) for f in macho_files() if "/Contents/Frameworks/" not in f]
+seen, todo = set(), list(roots)
+while todo:
+    f = todo.pop()
+    if f in seen:
+        continue
+    seen.add(f)
+    for d in deps(f):
+        r = resolve(d, f)
+        if r:
+            todo.append(r)
+for entry in sorted(os.listdir(fw)):
+    full = os.path.realpath(os.path.join(fw, entry))
+    if not any(x == full or x.startswith(full + os.sep) for x in seen):
+        if os.path.isdir(full) and not os.path.islink(os.path.join(fw, entry)):
+            shutil.rmtree(full)
+        else:
+            os.remove(os.path.join(fw, entry))
+        print(f"pruned {entry}")
+
 bad = []
 for p in macho_files():
     for d in deps(p):

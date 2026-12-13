@@ -15,6 +15,10 @@ greaterThan(QT_MAJOR_VERSION, 4) {
     QT += widgets
     DEFINES += QT_DISABLE_DEPRECATED_BEFORE=0
 }
+greaterThan(QT_MAJOR_VERSION, 5) {
+    # Qt 6 needs C++17
+    CONFIG += c++17
+}
 
 # for boost 1.37, add -mt to the boost libraries
 # use: qmake BOOST_LIB_SUFFIX=-mt
@@ -70,6 +74,27 @@ macx {
     # deps first, so OpenSSL 1.0.2 wins over Homebrew's OpenSSL 3 in /opt/homebrew
     INCLUDEPATH += $$DEPS_PREFIX/include
     LIBS += -L$$DEPS_PREFIX/lib
+}
+
+# Windows cross-build (contrib/windows-build): static deps in $DGM_DEPS
+win32 {
+    DEPS_PREFIX = $$(DGM_DEPS)
+    BOOST_LIB_SUFFIX = -mt
+    BOOST_INCLUDE_PATH = $$DEPS_PREFIX/include
+    BOOST_LIB_PATH = $$DEPS_PREFIX/lib
+    BDB_INCLUDE_PATH = $$DEPS_PREFIX/include
+    BDB_LIB_PATH = $$DEPS_PREFIX/lib
+    OPENSSL_INCLUDE_PATH = $$DEPS_PREFIX/include
+    OPENSSL_LIB_PATH = $$DEPS_PREFIX/lib
+    QRENCODE_INCLUDE_PATH = $$DEPS_PREFIX/include
+    QRENCODE_LIB_PATH = $$DEPS_PREFIX/lib
+    SECP256K1_LIB_PATH = $$PWD/src/secp256k1/.libs
+    SECP256K1_INCLUDE_PATH = $$PWD/src/secp256k1/include
+    INCLUDEPATH += $$DEPS_PREFIX/include $$PWD/src/secp256k1/include
+    LIBS += -L$$DEPS_PREFIX/lib
+    CONFIG += c++14
+    DEFINES += BOOST_BIND_GLOBAL_PLACEHOLDERS
+    QMAKE_CXXFLAGS += -w
 }
 
 OBJECTS_DIR = build

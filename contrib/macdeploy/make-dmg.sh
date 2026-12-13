@@ -4,13 +4,21 @@
 # without Homebrew. Output: dist/DigiMoney-Qt-<version>-macos-<arch>.dmg
 set -euo pipefail
 cd "$(dirname "$0")/../.."
-QTBIN=${QTBIN:-/opt/homebrew/opt/qt@5/bin}
+# Qt 6 by default; QTBIN=/opt/homebrew/opt/qt@5/bin for a Qt 5 build
+QTBIN=${QTBIN:-/opt/homebrew/opt/qt/bin}
 VERSION=$(grep '^VERSION' digimoney-qt.pro | awk '{print $3}' | cut -d. -f1-3)
 ARCH=$(uname -m)
 [ -d DigiMoney-Qt.app ] || ./build-macos.sh
 rm -rf dist/DigiMoney-Qt.app && mkdir -p dist
 cp -R DigiMoney-Qt.app dist/
 "$QTBIN/macdeployqt" dist/DigiMoney-Qt.app -always-overwrite
+# Qt 6 macdeployqt adds plugins the wallet never loads (virtual keyboard,
+# PDF images, SVG icons) without their frameworks; drop them.
+rm -f dist/DigiMoney-Qt.app/Contents/PlugIns/platforminputcontexts/libqtvirtualkeyboardplugin.dylib \
+      dist/DigiMoney-Qt.app/Contents/PlugIns/imageformats/libqpdf.dylib \
+      dist/DigiMoney-Qt.app/Contents/PlugIns/imageformats/libqsvg.dylib \
+      dist/DigiMoney-Qt.app/Contents/PlugIns/iconengines/libqsvgicon.dylib
+rmdir dist/DigiMoney-Qt.app/Contents/PlugIns/platforminputcontexts dist/DigiMoney-Qt.app/Contents/PlugIns/iconengines 2>/dev/null || true
 python3 -I contrib/macdeploy/fix-bundle-libs.py dist/DigiMoney-Qt.app
 # anything (other than a library's own id) still pointing at Homebrew means
 # the bundle is not self-contained
