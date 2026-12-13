@@ -9,8 +9,6 @@ Versions 1.1 and 1.2 change no consensus rules: they run alongside 1.0.0.3 nodes
 ## What's new in 1.2
 
 - **New DNS seeds.** The old `s0`–`s5.digimoney.info` seeds are gone; new wallets look up `mint`, `vault`, `treasury` and `ledger` `.digimoney.online`. Each name is a plain DNS A record pointing at nodes that listen on port 33290.
-- **Checkpoints** every 50,000 blocks up to 1,180,000 (the newest was block 10). Old history can't be rewritten, and initial sync skips signature checks below the last checkpoint.
-- **"Fake Stake" hardening.** Blocks staked with coins already spent on the shared chain are rejected before they reach the disk, and orphan blocks held in memory are capped at 50 MB (`-maxorphanblocksmb`).
 - **Masternode fixes.** The masternode.conf reward address is honoured, collateral locked by `mnconflock` is found again, and a masternode isn't announced before its collateral has 15 confirmations (peers would ban the sender).
 - **Version string** points to https://dgm.cash.
 - **Protocol 60020.** Sporks and alerts are offered only to 60020+ peers, because older nodes trust other keys and ban the sender of a spork they can't verify. 1.0.0.3 and 1.1 nodes keep connecting, staking and paying masternodes as before. A 1.2 masternode accepts remote start from older controllers; upgrade the controller and its masternodes together.
