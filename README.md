@@ -65,3 +65,7 @@ addnode=ledger.digimoney.online
 proxy=127.0.0.1:9050
 listenonion=1
 ```
+
+## License
+
+DigiMoney is released under the MIT license; see [COPYING](COPYING). Bundled third-party code keeps its own license: LevelDB (BSD), secp256k1 and JSON Spirit (MIT), the rich-text editor in `src/qt/plugins/mrichtexteditor` (LGPL 2.1) and QCustomPlot (`src/qt/qcustomplot.*`, GPL v3). Because QCustomPlot is GPL v3, the Qt wallet binaries are distributed under the terms of the GPL v3; the daemon `digimoneyd` does not include it.
