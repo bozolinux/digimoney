@@ -10,8 +10,10 @@
 // target servers or GUI users specifically.
 const std::string CLIENT_NAME("DigiMoney");
 
-// Contact shown in every node's network version string (BIP 14 comment)
-const std::string CLIENT_CONTACT("contact@digimoney.online");
+// Shown in every node's network version string. Peers strip the BIP 14
+// brackets when they display it (SanitizeString), so the leading space makes
+// it read "/DigiMoney:1.2.0 https://dgm.cash/" in the Peers tab.
+const std::string CLIENT_CONTACT(" https://dgm.cash");
 
 // Client version number
 #define CLIENT_VERSION_SUFFIX   "-dgm1"
