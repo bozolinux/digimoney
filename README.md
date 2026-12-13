@@ -53,11 +53,14 @@ Each masternode needs its own 2500 DGM collateral output (15 confirmations), sen
 
 ## Example config
 
+1.2 finds peers through the DNS seeds by itself, so it needs no `addnode` lines. Older 1.0.0.3 and 1.1 wallets still look up the retired digimoney.info seeds; give them the new seed nodes by name:
+
 ```
 # digimoney.conf
 addnode=mint.digimoney.online
 addnode=vault.digimoney.online
 addnode=treasury.digimoney.online
+addnode=ledger.digimoney.online
 # optional: Tor
 proxy=127.0.0.1:9050
 listenonion=1
