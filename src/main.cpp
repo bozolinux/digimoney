@@ -3475,7 +3475,7 @@ void static ProcessGetData(CNode* pfrom)
                         pushed = true;
                     }
                 }
-                if (!pushed && inv.type == MSG_SPORK) {
+                if (!pushed && inv.type == MSG_SPORK && pfrom->nVersion >= MIN_SPORK_ALERT_PROTO_VERSION) {
                     if(mapSporks.count(inv.hash)){
                         CDataStream ss(SER_NETWORK, PROTOCOL_VERSION);
                         ss.reserve(1000);

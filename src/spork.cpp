@@ -65,7 +65,7 @@ void ProcessSpork(CNode* pfrom, std::string& strCommand, CDataStream& vRecv)
         //does a task if needed
         ExecuteSpork(spork.nSporkID, spork.nValue);
     }
-    if (strCommand == "getsporks")
+    if (strCommand == "getsporks" && pfrom->nVersion >= MIN_SPORK_ALERT_PROTO_VERSION)
     {
         std::map<int, CSporkMessage>::iterator it = mapSporksActive.begin();
 
@@ -231,7 +231,10 @@ void CSporkManager::Relay(CSporkMessage& msg)
 {
     CInv inv(MSG_SPORK, msg.GetHash());
 
-    RelayInventory(inv);
+    LOCK(cs_vNodes);
+    BOOST_FOREACH(CNode* pnode, vNodes)
+        if (pnode->nVersion >= MIN_SPORK_ALERT_PROTO_VERSION)
+            pnode->PushInventory(inv);
 }
 
 bool CSporkManager::SetPrivKey(std::string strPrivKey)

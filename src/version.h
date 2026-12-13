@@ -31,7 +31,12 @@ static const int DATABASE_VERSION = 70509;
 // network protocol versioning
 //
 
-static const int PROTOCOL_VERSION = 60010;
+static const int PROTOCOL_VERSION = 60020;
+
+// 1.2: sporks and alerts are sent only to peers at or above this version.
+// Older nodes trust other keys and penalise the sender of a message they
+// can't verify (100 points for a spork = instant ban), so never offer them.
+static const int MIN_SPORK_ALERT_PROTO_VERSION = 60020;
 
 // intial proto version, to be increased after version/verack negotiation
 static const int INIT_PROTO_VERSION = 209;

@@ -124,8 +124,9 @@ bool CAlert::RelayTo(CNode* pnode) const
 {
     if (!IsInEffect())
         return false;
-    // don't relay to nodes which haven't sent their version message
-    if (pnode->nVersion == 0)
+    // don't relay to nodes which haven't sent their version message, nor to
+    // pre-1.2 nodes: they trust another alert key and would penalise us
+    if (pnode->nVersion < MIN_SPORK_ALERT_PROTO_VERSION)
         return false;
     // returns true if wasn't already contained in the set
     if (pnode->setKnown.insert(GetHash()).second)
