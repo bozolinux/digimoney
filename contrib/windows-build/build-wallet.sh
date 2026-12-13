@@ -6,7 +6,14 @@ P=${DEPS:?}
 OUT=${OUT:?}
 W=/tmp/dgm-win
 J=$(nproc)
-rm -rf "$W" && cp -a "${TREE:?}" "$W" && cd "$W"
+# copy the source only: skip git history and build outputs (the Mac app,
+# dist/ and out/ folders may be rewritten by other builds while this runs)
+rm -rf "$W" && mkdir -p "$W"
+# (tar exits 1 if a file changed while read, e.g. .DS_Store; only >1 is an error)
+{ tar -C "${TREE:?}" --exclude=./.git --exclude=./dist --exclude=./DigiMoney-Qt.app \
+    --exclude=./build --exclude='./contrib/*/out' --exclude=.DS_Store \
+    --warning=no-file-changed -cf - . || [ $? -eq 1 ]; } | tar -C "$W" -xf -
+cd "$W"
 find src \( -name '*.o' -o -name '*.a' -o -name '*.la' -o -name '*.lo' \) -delete
 rm -rf src/secp256k1/.libs src/secp256k1/src/.libs Makefile* build release debug
 
