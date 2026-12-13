@@ -5,6 +5,7 @@
 #include "protocol.h"
 #include "activemasternode.h"
 #include "masternodeman.h"
+#include "masternodeconfig.h"
 #include <boost/lexical_cast.hpp>
 #include "clientversion.h"
 
@@ -423,13 +424,44 @@ bool CActiveMasternode::GetVinFromOutput(COutput out, CTxIn& vin, CPubKey& pubke
 }
 
 // get all possible outputs for running masternode
+// Collateral listed in masternode.conf is locked at startup (-mnconflock), and
+// the coin lookups below skip locked coins. Unlock those outputs only while
+// looking for collateral, then lock them again (same approach as Dash).
+class CMasternodeConfUnlock
+{
+    std::vector<COutPoint> vUnlocked;
+public:
+    CMasternodeConfUnlock()
+    {
+        if(!pwalletMain || !GetBoolArg("-mnconflock", true)) return;
+        BOOST_FOREACH(CMasternodeConfig::CMasternodeEntry mne, masternodeConfig.getEntries()) {
+            uint256 hash;
+            hash.SetHex(mne.getTxHash());
+            COutPoint outpoint(hash, boost::lexical_cast<unsigned int>(mne.getOutputIndex()));
+            if(pwalletMain->IsLockedCoin(hash, outpoint.n)) {
+                pwalletMain->UnlockCoin(outpoint);
+                vUnlocked.push_back(outpoint);
+            }
+        }
+    }
+    ~CMasternodeConfUnlock()
+    {
+        BOOST_FOREACH(COutPoint& outpoint, vUnlocked)
+            pwalletMain->LockCoin(outpoint);
+    }
+};
+
 vector<COutput> CActiveMasternode::SelectCoinsMasternode()
 {
     vector<COutput> vCoins;
     vector<COutput> filteredCoins;
 
     // Retrieve all possible outputs
-    pwalletMain->AvailableCoinsMN(vCoins);
+    {
+        LOCK2(cs_main, pwalletMain->cs_wallet); // nothing can spend while unlocked
+        CMasternodeConfUnlock unlock;
+        pwalletMain->AvailableCoinsMN(vCoins);
+    }
 
     // Filter
     BOOST_FOREACH(const COutput& out, vCoins)
@@ -451,7 +483,11 @@ vector<COutput> CActiveMasternode::SelectCoinsMasternodeForPubKey(std::string co
     vector<COutput> filteredCoins;
 
     // Retrieve all possible outputs
-    pwalletMain->AvailableCoins(vCoins);
+    {
+        LOCK2(cs_main, pwalletMain->cs_wallet); // nothing can spend while unlocked
+        CMasternodeConfUnlock unlock;
+        pwalletMain->AvailableCoins(vCoins);
+    }
 
     // Filter
     BOOST_FOREACH(const COutput& out, vCoins)
