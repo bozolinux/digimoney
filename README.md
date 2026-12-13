@@ -10,17 +10,20 @@ Version 1.1 changes no consensus or network rules: it runs alongside 1.0.0.3 nod
 - **Masternode collateral protection.** `mnconflock` really defaults to on now: masternode.conf collateral is locked and never spent by normal sends. Coin Control labels it, and the send dialog warns if a transaction would spend it.
 - **Masternode tooling.** `masternode status-all` shows every masternode.conf entry with its network status (no private keys printed). `contrib/masternode/dgm-mn.sh` runs many masternodes on one Linux box.
 - **RPC SSL removed.** RPC is plain HTTP. Keep it on localhost, or reach it through an SSH tunnel; `rpcssl` is ignored.
-- **Builds.** macOS arm64 app and DMG, plus a static x86_64 Linux daemon, using current compilers and Boost 1.84.
+- **Builds.** Qt 6 GUI (Qt 5.15 still works). macOS arm64 app and DMG, Windows x86_64 wallet (one static .exe), and a static x86_64 Linux daemon, using current compilers and Boost 1.84.
 
 ## Building
 
 | Target | Command | Output |
 |---|---|---|
-| macOS app | `./build-macos.sh` | `DigiMoney-Qt.app` |
+| macOS app | `./build-macos.sh` (Qt 6; `QT=5 ./build-macos.sh` for qt@5) | `DigiMoney-Qt.app` |
 | macOS DMG | `contrib/macdeploy/make-dmg.sh` | `dist/DigiMoney-Qt-1.1.0-macos-arm64.dmg` |
 | Linux daemon (static, x86_64) | `contrib/linux-build/build-linux.sh` (Docker; on a Mac `colima start --vz-rosetta`) | `contrib/linux-build/out/digimoneyd` |
+| Windows wallet (static, x86_64) | `contrib/windows-build/build-windows.sh` (Docker; the first run cross-builds the dependencies and Qt 5.15, about an hour) | `contrib/windows-build/out/DigiMoney-Qt.exe` and a zip |
 
-**macOS prerequisites:** `brew install qt@5 miniupnpc qrencode gmp autoconf automake libtool pkgconf`. Also OpenSSL 1.0.2u, Berkeley DB 4.8.30 and Boost 1.84, built static into a `deps/` folder: `$DGM_DEPS`, `./deps` or `../deps`. OpenSSL 1.0.2 is still required, because the big-number code (CBigNum) uses its API.
+**macOS prerequisites:** `brew install qt miniupnpc qrencode gmp autoconf automake libtool pkgconf`. Also OpenSSL 1.0.2u, Berkeley DB 4.8.30 and Boost 1.84, built static into a `deps/` folder: `$DGM_DEPS`, `./deps` or `../deps`. OpenSSL 1.0.2 is still required, because the big-number code (CBigNum) uses its API.
+
+**Windows build inputs:** source tarballs in `../deps/src` (or `$DGM_SRC_TARBALLS`): zlib 1.3.1, OpenSSL 1.0.2u, db-4.8.30.NC, Boost 1.84, libqrencode 4.1.1 and qtbase 5.15.18. The built dependencies go to `../windows-build/deps` (`$DGM_DEPS_WIN`) and are reused on later runs.
 
 ## Many masternodes on one Linux box
 
