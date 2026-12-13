@@ -15,23 +15,29 @@
 # Settings (environment variables):
 #   DGM_BIN      path to digimoneyd           (default: digimoneyd in PATH)
 #   DGM_ROOT     where instances live         (default: ~/dgm-mn)
-#   DGM_BASEPORT first P2P port               (default: 33290; instance i uses BASEPORT+2*(i-1))
+#   DGM_BASEPORT first P2P port               (default: 33290)
+#   DGM_PORTSTEP P2P port spacing             (default: 2; instance i uses BASEPORT+STEP*(i-1))
+#   DGM_RPCOFFSET RPC port = P2P port + this  (default: 1)
 #   DGM_ADDNODES space-separated peer IPs     (default: the known live nodes)
 #
 # Ports: instance 1 = 33290 (RPC 33291), instance 2 = 33292 (RPC 33293), ...
+# Sequential example: DGM_BASEPORT=33291 DGM_PORTSTEP=1 DGM_RPCOFFSET=1000
+#   gives P2P 33291, 33292, ... and RPC 34291, 34292, ...
 # Forward every P2P port on your router/firewall to this box.
 set -euo pipefail
 
 DGM_BIN=${DGM_BIN:-digimoneyd}
 DGM_ROOT=${DGM_ROOT:-$HOME/dgm-mn}
 DGM_BASEPORT=${DGM_BASEPORT:-33290}
+DGM_PORTSTEP=${DGM_PORTSTEP:-2}
+DGM_RPCOFFSET=${DGM_RPCOFFSET:-1}
 DGM_ADDNODES=${DGM_ADDNODES:-"mint.digimoney.online vault.digimoney.online treasury.digimoney.online ledger.digimoney.online"}
 
 die() { echo "error: $*" >&2; exit 1; }
 instances() { ls -d "$DGM_ROOT"/mn[0-9][0-9] 2>/dev/null | sort; }
 name_of() { basename "$1"; }
 num_of() { local n; n=$(name_of "$1"); echo $((10#${n#mn})); }
-port_of() { echo $((DGM_BASEPORT + 2 * ($(num_of "$1") - 1))); }
+port_of() { echo $((DGM_BASEPORT + DGM_PORTSTEP * ($(num_of "$1") - 1))); }
 cli() { "$DGM_BIN" -datadir="$1" "${@:2}"; }
 conf_get() { grep -m1 "^$2=" "$1/digimoney.conf" | cut -d= -f2-; }
 
@@ -43,7 +49,8 @@ cmd_init() {
   mkdir -p "$DGM_ROOT"
   for i in $(seq 1 "$count"); do
     local dir; dir=$(printf "%s/mn%02d" "$DGM_ROOT" "$i")
-    local port=$((DGM_BASEPORT + 2 * (i - 1))) rpcport=$((DGM_BASEPORT + 2 * (i - 1) + 1))
+    local port=$((DGM_BASEPORT + DGM_PORTSTEP * (i - 1)))
+    local rpcport=$((port + DGM_RPCOFFSET))
     if [[ -f "$dir/digimoney.conf" ]]; then echo "$(name_of "$dir"): exists, skipped"; continue; fi
     mkdir -p "$dir"; chmod 700 "$dir"
     {
@@ -67,8 +74,8 @@ cmd_init() {
     } > "$dir/digimoney.conf"
     chmod 600 "$dir/digimoney.conf"
     if [[ -n "$bootstrap" ]]; then
-      # copy chain data only; never wallet.dat, peers or masternode caches
-      for f in blk0001.dat txleveldb database; do
+      # copy chain data only; never wallet.dat, its database/ logs, peers or masternode caches
+      for f in blk0001.dat txleveldb; do
         [[ -e "$bootstrap/$f" ]] && cp -a "$bootstrap/$f" "$dir/"
       done
     fi

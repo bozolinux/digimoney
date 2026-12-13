@@ -398,8 +398,8 @@ Value masternode(const Array& params, bool fHelp)
     		if(mne.getAlias() == alias) {
     			found = true;
     			std::string errorMessage;
-                std::string strRewardAddress = "";
-                std::string strRewardPercentage = "";
+                std::string strRewardAddress = mne.getRewardAddress();
+                std::string strRewardPercentage = mne.getRewardPercentage();
 
                 bool result = activeMasternode.Register(mne.getIp(), mne.getPrivKey(), mne.getTxHash(), mne.getOutputIndex(), strRewardAddress, strRewardPercentage, errorMessage);
   
@@ -452,8 +452,8 @@ Value masternode(const Array& params, bool fHelp)
 			total++;
 
 			std::string errorMessage;
-            std::string strRewardAddress = "";
-            std::string strRewardPercentage = "";
+            std::string strRewardAddress = mne.getRewardAddress();
+            std::string strRewardPercentage = mne.getRewardPercentage();
 
             bool result = activeMasternode.Register(mne.getIp(), mne.getPrivKey(), mne.getTxHash(), mne.getOutputIndex(), strRewardAddress, strRewardPercentage, errorMessage);
 
