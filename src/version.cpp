@@ -10,6 +10,9 @@
 // target servers or GUI users specifically.
 const std::string CLIENT_NAME("DigiMoney");
 
+// Contact shown in every node's network version string (BIP 14 comment)
+const std::string CLIENT_CONTACT("contact@digimoney.online");
+
 // Client version number
 #define CLIENT_VERSION_SUFFIX   "-dgm1"
 

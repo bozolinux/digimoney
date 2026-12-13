@@ -2,10 +2,13 @@
 
 Proof-of-stake + masternode X11 coin (P2P port 33290, RPC 33291).
 
-Version 1.1 changes no consensus or network rules: it runs alongside 1.0.0.3 nodes on the same chain (PROTOCOL_VERSION 60010) and announces itself as `/DigiMoney:1.1.0/`.
+Website: https://digimoney.online · Contact: contact@digimoney.online
+
+Version 1.1 changes no consensus or network rules: it runs alongside 1.0.0.3 nodes on the same chain (PROTOCOL_VERSION 60010) and announces itself as `/DigiMoney:1.1.0(contact@digimoney.online)/` (any `uacomment=` you set is added after the contact).
 
 ## What's new in 1.1
 
+- **New DNS seeds.** The old `s0`–`s5.digimoney.info` seeds are gone; new wallets look up `mint`, `vault`, `treasury` and `ledger` `.digimoney.online`. Each name is a plain DNS A record pointing at nodes that listen on port 33290.
 - **Tor onion service.** With `listenonion=1` and a local Tor (ControlPort 9051, cookie or `torpassword` auth), the wallet publishes its P2P port as a v3 `.onion` address. `gettorinfo` shows it. Hide your IP for outgoing connections with `proxy=127.0.0.1:9050`. v3 addresses can't be gossiped by the current protocol, so share yours and let others add it with `addnode=<onion>.onion:33290` (they also need `proxy=`).
 - **Masternode collateral protection.** `mnconflock` really defaults to on now: masternode.conf collateral is locked and never spent by normal sends. Coin Control labels it, and the send dialog warns if a transaction would spend it.
 - **Masternode tooling.** `masternode status-all` shows every masternode.conf entry with its network status (no private keys printed). `contrib/masternode/dgm-mn.sh` runs many masternodes on one Linux box.

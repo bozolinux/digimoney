@@ -94,12 +94,11 @@ public:
         base58Prefixes[EXT_PUBLIC_KEY] = list_of(0x04)(0x88)(0xB2)(0x1E).convert_to_container<std::vector<unsigned char> >();
         base58Prefixes[EXT_SECRET_KEY] = list_of(0x04)(0x88)(0xAD)(0xE4).convert_to_container<std::vector<unsigned char> >();
 
-        vSeeds.push_back(CDNSSeedData("1","s0.digimoney.info"));
-        vSeeds.push_back(CDNSSeedData("2","s1.digimoney.info"));
-        vSeeds.push_back(CDNSSeedData("3","s2.digimoney.info"));
-        vSeeds.push_back(CDNSSeedData("4","s3.digimoney.info"));
-        vSeeds.push_back(CDNSSeedData("5","s4.digimoney.info"));
-        vSeeds.push_back(CDNSSeedData("6","s5.digimoney.info"));
+        // DNS seeds: each name returns A records of nodes listening on port 33290
+        vSeeds.push_back(CDNSSeedData("mint",     "mint.digimoney.online"));
+        vSeeds.push_back(CDNSSeedData("vault",    "vault.digimoney.online"));
+        vSeeds.push_back(CDNSSeedData("treasury", "treasury.digimoney.online"));
+        vSeeds.push_back(CDNSSeedData("ledger",   "ledger.digimoney.online"));
 
         convertSeeds(vFixedSeeds, pnSeed, ARRAYLEN(pnSeed), nDefaultPort);
 

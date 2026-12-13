@@ -690,7 +690,10 @@ bool AppInit2(boost::thread_group& threadGroup)
     RegisterNodeSignals(GetNodeSignals());
 
     // format user agent, check total size
-    strSubVersion = FormatSubVersion(CLIENT_NAME, CLIENT_VERSION, mapMultiArgs.count("-uacomment") ? mapMultiArgs["-uacomment"] : std::vector<string>());
+    std::vector<string> uacomments(1, CLIENT_CONTACT); // always announce the project contact first
+    if (mapMultiArgs.count("-uacomment"))
+        uacomments.insert(uacomments.end(), mapMultiArgs["-uacomment"].begin(), mapMultiArgs["-uacomment"].end());
+    strSubVersion = FormatSubVersion(CLIENT_NAME, CLIENT_VERSION, uacomments);
     if (strSubVersion.size() > MAX_SUBVERSION_LENGTH) {
         return InitError(strprintf("Total length of network version string %i exceeds maximum of %i characters. Reduce the number and/or size of uacomments.",
             strSubVersion.size(), MAX_SUBVERSION_LENGTH));
