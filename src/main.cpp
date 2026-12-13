@@ -1324,29 +1324,38 @@ uint256 WantedByOrphan(const COrphanBlock* pblockOrphan)
 }
 
 // Remove a random orphan block (which does not have any dependent orphans).
-void static PruneOrphanBlocks()
+// Total serialized size of the blocks in mapOrphanBlocks. Orphans are kept in
+// memory before their proof-of-stake can be checked, so bound the bytes too:
+// 750 blocks of up to 8 MB each would otherwise be ~6 GB.
+static size_t nOrphanBlocksBytes = 0;
+
+void static PruneOrphanBlocks(size_t nIncomingBytes = 0)
 {
-    if (mapOrphanBlocksByPrev.size() <= (size_t)std::max((int64_t)0, GetArg("-maxorphanblocks", DEFAULT_MAX_ORPHAN_BLOCKS)))
-        return;
+    const size_t nMaxCount = (size_t)std::max((int64_t)0, GetArg("-maxorphanblocks", DEFAULT_MAX_ORPHAN_BLOCKS));
+    const size_t nMaxBytes = (size_t)std::max((int64_t)1, GetArg("-maxorphanblocksmb", DEFAULT_MAX_ORPHAN_BLOCKS_MB)) * 1000000;
+    while (!mapOrphanBlocksByPrev.empty() &&
+           (mapOrphanBlocksByPrev.size() > nMaxCount || nOrphanBlocksBytes + nIncomingBytes > nMaxBytes))
+    {
+        // Pick a random orphan block.
+        int pos = insecure_rand() % mapOrphanBlocksByPrev.size();
+        std::multimap<uint256, COrphanBlock*>::iterator it = mapOrphanBlocksByPrev.begin();
+        while (pos--) it++;
 
-    // Pick a random orphan block.
-    int pos = insecure_rand() % mapOrphanBlocksByPrev.size();
-    std::multimap<uint256, COrphanBlock*>::iterator it = mapOrphanBlocksByPrev.begin();
-    while (pos--) it++;
+        // As long as this block has other orphans depending on it, move to one of those successors.
+        do {
+            std::multimap<uint256, COrphanBlock*>::iterator it2 = mapOrphanBlocksByPrev.find(it->second->hashBlock);
+            if (it2 == mapOrphanBlocksByPrev.end())
+                break;
+            it = it2;
+        } while(1);
 
-    // As long as this block has other orphans depending on it, move to one of those successors.
-    do {
-        std::multimap<uint256, COrphanBlock*>::iterator it2 = mapOrphanBlocksByPrev.find(it->second->hashBlock);
-        if (it2 == mapOrphanBlocksByPrev.end())
-            break;
-        it = it2;
-    } while(1);
-
-    setStakeSeenOrphan.erase(it->second->stake);
-    uint256 hash = it->second->hashBlock;
-    delete it->second;
-    mapOrphanBlocksByPrev.erase(it);
-    mapOrphanBlocks.erase(hash);
+        setStakeSeenOrphan.erase(it->second->stake);
+        uint256 hash = it->second->hashBlock;
+        nOrphanBlocksBytes -= std::min(nOrphanBlocksBytes, it->second->vchBlock.size());
+        delete it->second;
+        mapOrphanBlocksByPrev.erase(it);
+        mapOrphanBlocks.erase(hash);
+    }
 }
 
 static CBigNum GetProofOfStakeLimit(int nHeight)
@@ -2576,6 +2585,38 @@ bool CBlock::CheckBlock(bool fCheckPOW, bool fCheckMerkleRoot, bool fCheckSig) c
     return true;
 }
 
+// "Fake Stake" hardening: CheckProofOfStake() checks the kernel but not whether
+// the staked output is unspent. If the main chain spent it in a block at or
+// below the point where this block's chain forks off, that spend is part of
+// this block's chain too, so the block can never be valid. Rejecting it before
+// it is written to disk changes no consensus rule; it stops peers from filling
+// the disk with side-chain blocks staked with coins they no longer own.
+static bool IsStakeSpentBeforeFork(const CBlockIndex* pindexPrev, const COutPoint& prevout)
+{
+    CTxDB txdb("r");
+    CTxIndex txindex;
+    if (!txdb.ReadTxIndex(prevout.hash, txindex))
+        return false; // unknown here; CheckProofOfStake decides
+    if (prevout.n >= txindex.vSpent.size() || txindex.vSpent[prevout.n].IsNull())
+        return false; // unspent in the main chain
+
+    // Last main-chain block shared with the chain this block extends
+    const CBlockIndex* pfork = pindexPrev;
+    while (pfork && !pfork->IsInMainChain())
+        pfork = pfork->pprev;
+    if (!pfork)
+        return false;
+
+    // Height of the main-chain block holding the spend
+    CBlock blockSpend;
+    if (!blockSpend.ReadFromDisk(txindex.vSpent[prevout.n].nFile, txindex.vSpent[prevout.n].nBlockPos, false))
+        return false;
+    map<uint256, CBlockIndex*>::iterator mi = mapBlockIndex.find(blockSpend.GetHash());
+    if (mi == mapBlockIndex.end() || !mi->second->IsInMainChain())
+        return false;
+    return mi->second->nHeight <= pfork->nHeight;
+}
+
 bool CBlock::AcceptBlock()
 {
     AssertLockHeld(cs_main);
@@ -2643,6 +2684,8 @@ bool CBlock::AcceptBlock()
         {
             return error("AcceptBlock() : check proof-of-stake failed for block %s", hash.ToString());
         }
+        if (IsStakeSpentBeforeFork(pindexPrev, vtx[1].vin[0].prevout))
+            return DoS(100, error("AcceptBlock() : stake %s already spent on the shared chain (block %s)", vtx[1].vin[0].prevout.ToString(), hash.ToString()));
     }
 
     // Check that the block satisfies synchronized checkpoint
@@ -2782,13 +2825,14 @@ bool ProcessBlock(CNode* pfrom, CBlock* pblock)
                 if (setStakeSeenOrphan.count(pblock->GetProofOfStake()) && !mapOrphanBlocksByPrev.count(hash))
                     return error("ProcessBlock() : duplicate proof-of-stake (%s, %d) for orphan block %s", pblock->GetProofOfStake().first.ToString(), pblock->GetProofOfStake().second, hash.ToString());
             }
-            PruneOrphanBlocks();
             COrphanBlock* pblock2 = new COrphanBlock();
             {
                 CDataStream ss(SER_DISK, CLIENT_VERSION);
                 ss << *pblock;
                 pblock2->vchBlock = std::vector<unsigned char>(ss.begin(), ss.end());
             }
+            PruneOrphanBlocks(pblock2->vchBlock.size());
+            nOrphanBlocksBytes += pblock2->vchBlock.size();
             pblock2->hashBlock = hash;
             pblock2->hashPrev = pblock->hashPrevBlock;
             pblock2->stake = pblock->GetProofOfStake();
@@ -2831,6 +2875,7 @@ bool ProcessBlock(CNode* pfrom, CBlock* pblock)
                 vWorkQueue.push_back(mi->second->hashBlock);
             mapOrphanBlocks.erase(mi->second->hashBlock);
             setStakeSeenOrphan.erase(block.GetProofOfStake());
+            nOrphanBlocksBytes -= std::min(nOrphanBlocksBytes, mi->second->vchBlock.size());
             delete mi->second;
         }
         mapOrphanBlocksByPrev.erase(hashPrev);
