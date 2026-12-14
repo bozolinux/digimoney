@@ -15,6 +15,7 @@
 #include <QAbstractItemDelegate>
 #include <QPainter>
 #include <QScrollArea>
+#include <QRegularExpression>
 #include <QScroller>
 #include <QSettings>
 #include <QTimer>
@@ -345,7 +346,7 @@ void OverviewPage::updateDarksendProgress()
         ui->darksendProgress->setValue(0);
         ui->darksendProgress->setToolTip(tr("No inputs detected"));
         // when balance is zero just show info from settings
-        strAnonymizeDigimoneyAmount = strAnonymizeDigimoneyAmount.remove(strAnonymizeDigimoneyAmount.indexOf("."), BitcoinUnits::decimals(nDisplayUnit) + 1);
+        strAnonymizeDigimoneyAmount = strAnonymizeDigimoneyAmount.remove(QRegularExpression("\\.[0-9]+")); // drop decimals, however many are shown
         strAmountAndRounds = strAnonymizeDigimoneyAmount + " / " + tr("%n Rounds", "", nDarksendRounds);
 
         ui->labelAmountRounds->setToolTip(tr("No inputs detected"));
@@ -381,7 +382,7 @@ void OverviewPage::updateDarksendProgress()
     if(nMaxToAnonymize >= nAnonymizeDigimoneyAmount * COIN) {
         ui->labelAmountRounds->setToolTip(tr("Found enough compatible inputs to anonymize %1")
                                           .arg(strAnonymizeDigimoneyAmount));
-        strAnonymizeDigimoneyAmount = strAnonymizeDigimoneyAmount.remove(strAnonymizeDigimoneyAmount.indexOf("."), BitcoinUnits::decimals(nDisplayUnit) + 1);
+        strAnonymizeDigimoneyAmount = strAnonymizeDigimoneyAmount.remove(QRegularExpression("\\.[0-9]+")); // drop decimals, however many are shown
         strAmountAndRounds = strAnonymizeDigimoneyAmount + " / " + tr("%n Rounds", "", nDarksendRounds);
     } else {
         QString strMaxToAnonymize = BitcoinUnits::formatHtmlWithUnit(nDisplayUnit, nMaxToAnonymize, false, BitcoinUnits::separatorAlways);
@@ -389,7 +390,7 @@ void OverviewPage::updateDarksendProgress()
                                              "will anonymize <span style='color:red;'>%2</span> instead")
                                           .arg(strAnonymizeDigimoneyAmount)
                                           .arg(strMaxToAnonymize));
-        strMaxToAnonymize = strMaxToAnonymize.remove(strMaxToAnonymize.indexOf("."), BitcoinUnits::decimals(nDisplayUnit) + 1);
+        strMaxToAnonymize = strMaxToAnonymize.remove(QRegularExpression("\\.[0-9]+")); // drop decimals, however many are shown
         strAmountAndRounds = "<span style='color:red;'>" +
                 QString(BitcoinUnits::factor(nDisplayUnit) == 1 ? "" : "~") + strMaxToAnonymize +
                 " / " + tr("%n Rounds", "", nDarksendRounds) + "</span>";

@@ -150,7 +150,15 @@ BitcoinGUI::BitcoinGUI(QWidget *parent):
 
     centralStackedWidget = new QStackedWidget(this);
     centralStackedWidget->setContentsMargins(0, 0, 0, 0);
-    centralStackedWidget->addWidget(overviewPage);
+    // Put the overview in a scroll area so a short window scrolls instead of squashing its labels
+    overviewScroll = new QScrollArea(this);
+    overviewScroll->setWidget(overviewPage);
+    overviewScroll->setWidgetResizable(true);
+    overviewScroll->setFrameShape(QFrame::NoFrame);
+    overviewScroll->setStyleSheet("QScrollArea { background: transparent; }");
+    overviewScroll->viewport()->setAutoFillBackground(false);
+    overviewPage->setAutoFillBackground(false);
+    centralStackedWidget->addWidget(overviewScroll);
     centralStackedWidget->addWidget(transactionsPage);
     centralStackedWidget->addWidget(addressBookPage);
     centralStackedWidget->addWidget(receiveCoinsPage);
@@ -957,7 +965,7 @@ void BitcoinGUI::gotoBlockBrowser()
 void BitcoinGUI::gotoOverviewPage()
 {
     overviewAction->setChecked(true);
-    centralStackedWidget->setCurrentWidget(overviewPage);
+    centralStackedWidget->setCurrentWidget(overviewScroll);
 
     exportAction->setEnabled(false);
     disconnect(exportAction, SIGNAL(triggered()), 0, 0);

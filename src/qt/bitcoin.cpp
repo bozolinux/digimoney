@@ -3,6 +3,7 @@
  */
 
 #include <QApplication>
+#include <QStyleHints>
 
 #include "bitcoingui.h"
 #include "clientmodel.h"
@@ -138,6 +139,10 @@ int main(int argc, char *argv[])
 
     Q_INIT_RESOURCE(bitcoin);
     QApplication app(argc, argv);
+#if QT_VERSION >= QT_VERSION_CHECK(6, 8, 0)
+    // The UI uses fixed light backgrounds, so keep light colors even when the OS is in dark mode
+    QGuiApplication::styleHints()->setColorScheme(Qt::ColorScheme::Light);
+#endif
 
     // Do this early as we don't want to bother initializing if we are just calling IPC
     // ... but do it after creating app, so QCoreApplication::arguments is initialized:
