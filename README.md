@@ -1,10 +1,16 @@
-# DigiMoney (DGM) 1.2
+# DigiMoney (DGM) 1.2.1
 
 Proof-of-stake + masternode X11 coin (P2P port 33290, RPC 33291).
 
 Website and downloads: https://dgm.cash · https://digimoney.online · Contact: contact@digimoney.online
 
-Versions 1.1 and 1.2 change no consensus rules: they run alongside 1.0.0.3 nodes on the same chain. 1.2 announces protocol 60020 and still connects to 60010 nodes and announce the project website, shown in the Peers tab as `/DigiMoney:1.2.0 https://dgm.cash/` (any `uacomment=` you set is added after it).
+Versions 1.1 and 1.2 change no consensus rules: they run alongside 1.0.0.3 nodes on the same chain. 1.2 announces protocol 60020 and still connects to 60010 nodes and announce the project website, shown in the Peers tab as `/DigiMoney:1.2.1 https://dgm.cash/` (any `uacomment=` you set is added after it).
+
+## What's new in 1.2.1
+
+- **Protection against history rewrites.** A node refuses any chain reorganization that would undo more than 500 of its blocks (about a day), however much stake the other chain has. Set `-maxreorgdepth=<n>` to change it (0 = no limit). Like checkpoints, this is a rule each node applies to itself, not a consensus change.
+- **New checkpoint** at block 1,187,000.
+- **Wallet display fixes.** Light colors are kept when macOS or Windows is in dark mode (text was unreadable), the overview scrolls instead of squashing the Darksend section in a short window, and the Darksend amount no longer shows stray HTML.
 
 ## What's new in 1.2
 
@@ -27,7 +33,7 @@ Versions 1.1 and 1.2 change no consensus rules: they run alongside 1.0.0.3 nodes
 | Target | Command | Output |
 |---|---|---|
 | macOS app | `./build-macos.sh` (Qt 6; `QT=5 ./build-macos.sh` for qt@5) | `DigiMoney-Qt.app` |
-| macOS DMG | `contrib/macdeploy/make-dmg.sh` | `dist/DigiMoney-Qt-1.2.0-macos-arm64.dmg` |
+| macOS DMG | `contrib/macdeploy/make-dmg.sh` | `dist/DigiMoney-Qt-1.2.1-macos-arm64.dmg` |
 | Linux daemon (static, x86_64) | `contrib/linux-build/build-linux.sh` (Docker; on a Mac `colima start --vz-rosetta`) | `contrib/linux-build/out/digimoneyd` |
 | Windows wallet (static, x86_64) | `contrib/windows-build/build-windows.sh` (Docker; the first run cross-builds the dependencies and Qt 5.15, about an hour) | `contrib/windows-build/out/DigiMoney-Qt.exe` and a zip |
 

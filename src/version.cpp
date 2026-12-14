@@ -12,7 +12,7 @@ const std::string CLIENT_NAME("DigiMoney");
 
 // Shown in every node's network version string. Peers strip the BIP 14
 // brackets when they display it (SanitizeString), so the leading space makes
-// it read "/DigiMoney:1.2.0 https://dgm.cash/" in the Peers tab.
+// it read "/DigiMoney:1.2.1 https://dgm.cash/" in the Peers tab.
 const std::string CLIENT_CONTACT(" https://dgm.cash");
 
 // Client version number

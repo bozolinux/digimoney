@@ -2,15 +2,15 @@
 layout: default
 ---
 
-DigiMoney is a proof-of-stake and masternode coin using the X11 algorithm, running since 2018. The current wallet is **1.2.0**. It runs on the same chain as older 1.0.0.3 and 1.1 wallets, with no consensus changes.
+DigiMoney is a proof-of-stake and masternode coin using the X11 algorithm, running since 2018. The current wallet is **1.2.1**. It runs on the same chain as older 1.0.0.3 and 1.1 wallets, with no consensus changes.
 
 ## Download
 
 | Platform | File |
 |---|---|
-| macOS (Apple Silicon) | [DigiMoney-Qt-1.2.0-macos-arm64.dmg](https://github.com/bozolinux/digimoney/releases/latest/download/DigiMoney-Qt-1.2.0-macos-arm64.dmg) |
-| Windows 64-bit | [DigiMoney-Qt-1.2.0-win64.zip](https://github.com/bozolinux/digimoney/releases/latest/download/DigiMoney-Qt-1.2.0-win64.zip) |
-| Linux daemon (x86_64, static) | [DigiMoney-1.2.0-linux-x86_64.tar.gz](https://github.com/bozolinux/digimoney/releases/latest/download/DigiMoney-1.2.0-linux-x86_64.tar.gz) |
+| macOS (Apple Silicon) | [DigiMoney-Qt-1.2.1-macos-arm64.dmg](https://github.com/bozolinux/digimoney/releases/latest/download/DigiMoney-Qt-1.2.1-macos-arm64.dmg) |
+| Windows 64-bit | [DigiMoney-Qt-1.2.1-win64.zip](https://github.com/bozolinux/digimoney/releases/latest/download/DigiMoney-Qt-1.2.1-win64.zip) |
+| Linux daemon (x86_64, static) | [DigiMoney-1.2.1-linux-x86_64.tar.gz](https://github.com/bozolinux/digimoney/releases/latest/download/DigiMoney-1.2.1-linux-x86_64.tar.gz) |
 | Checksums | [SHA256SUMS](https://github.com/bozolinux/digimoney/releases/latest/download/SHA256SUMS) |
 
 All releases and notes: [github.com/bozolinux/digimoney/releases](https://github.com/bozolinux/digimoney/releases)
@@ -40,11 +40,11 @@ sudo fallocate -l 2G /swapfile && sudo chmod 600 /swapfile && sudo mkswap /swapf
 echo "/swapfile none swap sw 0 0" | sudo tee -a /etc/fstab
 
 # download and verify
-curl -LO https://github.com/bozolinux/digimoney/releases/download/v1.2.0/DigiMoney-1.2.0-linux-x86_64.tar.gz
-curl -LO https://github.com/bozolinux/digimoney/releases/download/v1.2.0/SHA256SUMS
+curl -LO https://github.com/bozolinux/digimoney/releases/download/v1.2.1/DigiMoney-1.2.1-linux-x86_64.tar.gz
+curl -LO https://github.com/bozolinux/digimoney/releases/download/v1.2.1/SHA256SUMS
 sha256sum -c --ignore-missing SHA256SUMS
-tar xzf DigiMoney-1.2.0-linux-x86_64.tar.gz
-sudo install -m 755 DigiMoney-1.2.0-linux-x86_64/digimoneyd /usr/local/bin/digimoneyd
+tar xzf DigiMoney-1.2.1-linux-x86_64.tar.gz
+sudo install -m 755 DigiMoney-1.2.1-linux-x86_64/digimoneyd /usr/local/bin/digimoneyd
 
 # config
 mkdir -p ~/.digimoney && chmod 700 ~/.digimoney
