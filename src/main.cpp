@@ -2076,6 +2076,15 @@ bool static Reorganize(CTxDB& txdb, CBlockIndex* pindexNew)
             return error("Reorganize() : pfork->pprev is null");
     }
 
+    // Refuse deep reorganizations: a chain that would undo more than
+    // -maxreorgdepth of our blocks is treated as an attack, however much
+    // chain trust it has.
+    int nReorgDepth = pindexBest->nHeight - pfork->nHeight;
+    int64_t nMaxReorgDepth = GetArg("-maxreorgdepth", DEFAULT_MAX_REORG_DEPTH);
+    if (nMaxReorgDepth > 0 && nReorgDepth > nMaxReorgDepth)
+        return error("Reorganize() : refusing to undo %d blocks back to height %d (limit %d, see -maxreorgdepth)",
+                     nReorgDepth, pfork->nHeight, (int)nMaxReorgDepth);
+
     // List of what to disconnect
     vector<CBlockIndex*> vDisconnect;
     for (CBlockIndex* pindex = pindexBest; pindex != pfork; pindex = pindex->pprev)

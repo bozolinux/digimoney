@@ -26,6 +26,10 @@ static const int64_t DARKSEND_POOL_MAX = (2499.99*COIN);
 
 static const int64_t STATIC_POS_REWARD = 10 * COIN;
 static const int64_t TARGET_SPACING = 180;
+/** Refuse to switch to a fork that would undo more than this many of our blocks
+ *  (about a day at 180s spacing). Protects against a large holder rewriting
+ *  history. 0 disables the limit; override with -maxreorgdepth. */
+static const int DEFAULT_MAX_REORG_DEPTH = 500;
 
 
 #define INSTANTX_SIGNATURES_REQUIRED           10

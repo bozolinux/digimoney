@@ -55,6 +55,7 @@ namespace Checkpoints
     ( 1100000, uint256("0xcdfddcd78ef0cb1af1c477499db10f092ed791f7e81582f6ecf1340bd765fa44") )
     ( 1150000, uint256("0x422435bbe99c1294e1d73b1c1f5f8d6c7ff9cee5964016cfff2fb1dfc41b6ab9") )
     ( 1180000, uint256("0xdf4606dba5475c93315dd22372d75daf410221b1a7099039179917ce6f0522f0") )
+    ( 1187000, uint256("0x01e886d01491e3a08bd9ffe15eb6f961fba7297692310d0d3f41cc70f1ce0097") )
     ;
 
     // TestNet has no checkpoints
