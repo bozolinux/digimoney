@@ -2,7 +2,7 @@
 
 Proof-of-stake + masternode X11 coin (P2P port 33290, RPC 33291).
 
-Website and downloads: https://dgm.cash · https://digimoney.online · Contact: contact@digimoney.online
+Website and downloads: https://dgm.cash · https://digimoney.online · Block explorer: https://explorer.dgm.cash · Contact: contact@digimoney.online
 
 Versions 1.1 and 1.2 change no consensus rules: they run alongside 1.0.0.3 nodes on the same chain. 1.2 announces protocol 60020 and still connects to 60010 nodes and announce the project website, shown in the Peers tab as `/DigiMoney:1.2.1 https://dgm.cash/` (any `uacomment=` you set is added after it).
 

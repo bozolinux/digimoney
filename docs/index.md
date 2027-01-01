@@ -4,6 +4,8 @@ layout: default
 
 DigiMoney is a proof-of-stake and masternode coin using the X11 algorithm, running since 2018. The current wallet is **1.2.1**. It runs on the same chain as older 1.0.0.3 and 1.1 wallets, with no consensus changes.
 
+**Block explorer:** [explorer.dgm.cash](https://explorer.dgm.cash) shows blocks, transactions, addresses, masternodes and network peers.
+
 ## Download
 
 | Platform | File |
